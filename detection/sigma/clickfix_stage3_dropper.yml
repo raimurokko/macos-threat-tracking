@@ -1,16 +1,20 @@
-title: macOS ClickFix Stage-3 - Mach-O dropped to /tmp, dequarantined and executed
+title: macOS ClickFix Stage-3 - Dropped File Dequarantined in a Temporary Directory
 id: 4c1e8b90-2d57-4a13-9e6b-51f0a3c8d724
 status: experimental
 description: >
   Detects the terminal stage of the macOS ClickFix chain: a Mach-O binary is fetched
-  with curl into a world-writable directory, its quarantine and other extended
-  attributes are stripped with xattr -c (or -d com.apple.quarantine), it is made
-  executable, and then run. The xattr step is the load-bearing one - without it
-  Gatekeeper would evaluate the binary on first launch.
-  Observed filenames include helper and update; treat the sequence, not the name,
+  with curl into a temporary directory, its quarantine and other extended
+  attributes are stripped with xattr, it is made executable, and then run.
+  The rule matches the xattr step together with a temporary path. That step is the
+  load-bearing one - without it Gatekeeper would evaluate the binary on first launch -
+  while curl and chmod against /tmp are common in ordinary developer workflows.
+  It does not fire if the xattr step is skipped, or if xattr is given a relative path
+  after changing into the directory.
+  Observed filenames include helper and update; treat the behaviour, not the name,
   as the indicator.
 author: Novum Analytica GmbH
 date: 2026-08-06
+modified: 2026-12-22
 references:
     - https://github.com/raimurokko/macos-threat-tracking
     - https://attack.mitre.org/techniques/T1553/001/
@@ -18,45 +22,38 @@ logsource:
     category: process_creation
     product: macos
 detection:
-    selection_xattr:
+    selection_xattr_strip:
         Image|endswith: '/xattr'
         CommandLine|contains:
             - ' -c '
-            - '-d com.apple.quarantine'
-            - '-cr '
-    selection_chmod_tmp:
-        Image|endswith: '/chmod'
-        CommandLine|contains: '+x'
+            - ' -cr '
+            - ' -rc '
+            - ' -d com.apple.quarantine'
+            - ' -dr com.apple.quarantine'
+            - ' -rd com.apple.quarantine'
+    selection_temp_path:
         CommandLine|contains:
             - '/tmp/'
+            - '/private/tmp/'
             - '/var/folders/'
-            - '/private/tmp/'
-    selection_curl_tmp:
-        Image|endswith: '/curl'
-        CommandLine|contains: '-o '
-        CommandLine|contains:
-            - '/tmp/'
-            - '/private/tmp/'
     parent_shell:
         ParentImage|endswith:
             - '/zsh'
             - '/bash'
             - '/sh'
             - '/Terminal'
-    condition: parent_shell and 1 of selection_*
+    condition: all of selection_* and parent_shell
 fields:
     - CommandLine
     - ParentImage
     - ParentCommandLine
     - User
 falsepositives:
-    - Build systems and installers that stage binaries in /tmp
+    - Build systems and installers that stage binaries in /tmp and clear extended attributes on them
     - Developers clearing extended attributes on their own artefacts
 level: high
 tags:
-    - attack.defense_evasion
+    - attack.defense-impairment
     - attack.t1553.001
     - attack.execution
     - attack.t1204.004
-    - attack.command_and_control
-    - attack.t1105

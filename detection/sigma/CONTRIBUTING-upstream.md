@@ -16,8 +16,9 @@ SigmaHQ separates general detection logic from campaign-specific indicators.
 | `clickfix_stage3_dropper.yml` | `rules/macos/process_creation/` | `proc_creation_macos_clickfix_dropper_dequarantine.yml` |
 | `clickfix_dante_endpoints_proxy.yml` | `rules-emerging-threats/2026/Malware/ClickFix-DANTE/` | `proxy_clickfix_dante_c2.yml` |
 
-The dropper rule is behavioural — `curl` → `xattr -c` → `chmod +x` under an interactive
-shell parent — and belongs in the main rule set.
+The dropper rule is behavioural — it matches the `xattr` step of `curl` → `xattr -c` →
+`chmod +x`, on a temporary path under an interactive shell parent — and belongs in the
+main rule set.
 
 The proxy rule matches hardcoded domains. SigmaHQ does not take IOC lists into `rules/`;
 that is exactly what `rules-emerging-threats/` exists for. Existing siblings there
@@ -42,8 +43,8 @@ Keep the detection logic. Change the metadata:
 - **`references`** — must be present in both rules. Point at
   `payload_analysis.md` and the MalwareBazaar sample, not at the repository root.
 - **`falsepositives`** — required, and reviewers read it. "Unknown" invites a change
-  request. For the dropper rule, name the real one: legitimate installers that fetch a
-  binary and mark it executable.
+  request. For the dropper rule, name the real one: legitimate installers that
+  clear extended attributes on files in a temporary directory.
 - **`level`** — ours are `high` and `critical`. Expect a reviewer to push the proxy rule
   down; campaign-specific rules age out and a `critical` that fires on a dead domain is
   noise.

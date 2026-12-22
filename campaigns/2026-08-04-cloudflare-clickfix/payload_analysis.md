@@ -240,8 +240,9 @@ What this analysis actually added to the public feeds:
 - `detection/yara/clickfix_macos_stage3_loader.yar` — loader family by import
   combination and ad-hoc signature pattern, plus known-sample hashes. Unlike the other
   YARA rules here, this one **is** for Mach-O scanning.
-- `detection/sigma/clickfix_stage3_dropper.yml` — the `curl` → `xattr` → `chmod +x`
-  sequence under an interactive shell parent, plus proxy rules for the endpoints.
+- `detection/sigma/clickfix_stage3_dropper.yml` — the `xattr` step of the
+  `curl` → `xattr` → `chmod +x` sequence, on a temporary path under an interactive shell
+  parent, plus proxy rules for the endpoints.
 - `detection/suricata/clickfix_dante_c2.rules` — the `user`/`BuildID` header pair, the
   paste beacon, the `/curl/<hex>` fetch, and the stage-3 path.
 
