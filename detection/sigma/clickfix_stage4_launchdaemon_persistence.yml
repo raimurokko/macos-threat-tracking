@@ -74,7 +74,7 @@ level: critical
 tags:
     - attack.persistence
     - attack.t1543.004
-    - attack.privilege_escalation
+    - attack.privilege-escalation
     - attack.t1548.003
-    - attack.defense_evasion
+    - attack.stealth
     - attack.t1036.005

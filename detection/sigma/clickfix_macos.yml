@@ -57,7 +57,7 @@ tags:
     - attack.execution
     - attack.t1204.004
     - attack.t1059.004
-    - attack.defense_evasion
+    - attack.stealth
     - attack.t1027.013
 ---
 title: ClickFix Kampagnen-Infrastruktur - Netzwerkkontakt
@@ -82,7 +82,7 @@ falsepositives:
     - Keine bekannt
 level: critical
 tags:
-    - attack.command_and_control
+    - attack.command-and-control
     - attack.t1105
 ---
 title: ClickFix Stage-2 - Proxy/Web-Request auf Loader-Pfad
@@ -114,5 +114,5 @@ falsepositives:
     - Keine bekannt
 level: critical
 tags:
-    - attack.command_and_control
+    - attack.command-and-control
     - attack.t1105

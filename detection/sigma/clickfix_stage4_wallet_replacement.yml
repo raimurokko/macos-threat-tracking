@@ -18,8 +18,9 @@ description: >
 
   Observed download paths are /zxc/app.zip (Ledger), /zxc/apptwo.zip (Trezor) and
   /zxc/appex.zip (Exodus); /zxc/kito and /zxc/mdw serve the LaunchDaemon payloads.
-  Match on the sequence and on the /zxc/ path segment rather than on the hostname,
-  which rotates.
+  Match on the individual steps and on the /zxc/ path segment rather than on the
+  hostname, which rotates. Terminating the wallet application with pkill is not matched
+  on its own, because users and administrators do the same.
 
   Prior art: this behaviour and these exact archive names are documented AMOS activity
   since 2025-11 (isnimitz[.]com/zxc/app.zip, wusetail[.]com/zxc/{app,apptwo,appex}.zip).
@@ -58,12 +59,6 @@ detection:
             - '/tmp/app.zip'
             - '/tmp/apptwo.zip'
             - '/tmp/appex.zip'
-    selection_kill_wallet:
-        Image|endswith: '/pkill'
-        CommandLine|contains:
-            - 'Ledger Wallet'
-            - 'Trezor Suite'
-            - 'Exodus'
     selection_exfil_archive:
         CommandLine|contains|all:
             - 'ditto -c -k'
