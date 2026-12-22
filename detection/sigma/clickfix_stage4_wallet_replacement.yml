@@ -27,6 +27,7 @@ description: >
   the /zxc/ segment worth alerting on independently of the domain.
 author: Novum Analytica GmbH
 date: 2026-08-07
+modified: 2026-12-22
 references:
     - https://github.com/raimurokko/macos-threat-tracking
     - https://github.com/raimurokko/macos-threat-tracking/blob/main/campaigns/2026-08-04-cloudflare-clickfix/stage4_payload.md
@@ -41,7 +42,9 @@ detection:
         Image|endswith: '/curl'
         CommandLine|contains: '/zxc/'
     selection_delete_wallet:
-        CommandLine|contains: 'sudo -S rm -r'
+        CommandLine|contains|all:
+            - 'sudo -S'
+            - 'rm -r'
         CommandLine|contains:
             - '/Applications/Ledger Wallet.app'
             - '/Applications/Trezor Suite.app'
@@ -86,5 +89,5 @@ tags:
     - attack.t1554
     - attack.collection
     - attack.t1005
-    - attack.command_and_control
+    - attack.command-and-control
     - attack.t1105
